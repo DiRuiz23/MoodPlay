@@ -1,0 +1,31 @@
+# Entorno virtual
+venv/
+env/
+.venv/
+
+# Variables de entorno (¡contiene claves secretas!)
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Base de datos local
+*.db
+*.sqlite3
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Distribución / paquetes
+dist/
+build/
+*.egg-info/

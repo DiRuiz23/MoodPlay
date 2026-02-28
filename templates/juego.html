@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodPlay — {{ juego.nombre }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ---- Game Detail ---- */
+        .game-hero {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            height: 360px;
+            margin-bottom: 2rem;
+            background: #0d0d22;
+        }
+        .game-hero-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            filter: brightness(0.55);
+        }
+        .game-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(7,7,26,0.98) 0%, rgba(7,7,26,0.3) 60%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+        }
+        .game-hero-title {
+            font-family: "Rajdhani", sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            line-height: 1.05;
+            text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+        }
+        .game-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+            align-items: center;
+        }
+        /* Badges inline */
+        .detail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .badge-rating { background: rgba(0,245,212,0.15); color: var(--cyan); border: 1px solid rgba(0,245,212,0.3); }
+        .badge-metacritic { background: rgba(255,209,102,0.15); color: var(--gold); border: 1px solid rgba(255,209,102,0.3); }
+        .badge-playtime { background: rgba(108,99,255,0.15); color: var(--accent); border: 1px solid rgba(108,99,255,0.3); }
+        .badge-genre { background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border); }
+        /* Layout cols */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            align-items: start;
+        }
+        @media (max-width: 768px) { .detail-layout { grid-template-columns: 1fr; } }
+        /* Screenshots */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+        .screenshot-img {
+            width: 100%; aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .screenshot-img:hover { transform: scale(1.03); border-color: var(--accent); }
+        /* Description */
+        .game-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.75;
+            margin-bottom: 2rem;
+        }
+        /* Sidebar card */
+        .sidebar-card {
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: sticky;
+            top: 80px;
+        }
+        .sidebar-section-title {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            font-weight: 700;
+        }
+        .sidebar-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.83rem;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-info-row:last-child { border-bottom: none; }
+        .sidebar-info-label { color: var(--text-dim); }
+        .sidebar-info-value { font-weight: 600; color: var(--text); text-align: right; max-width: 60%; }
+        /* Similares */
+        .similares-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+        .similar-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+            display: block;
+        }
+        .similar-card:hover { border-color: rgba(108,99,255,0.4); transform: translateY(-3px); }
+        .similar-card-img {
+            width: 100%; aspect-ratio: 16/9;
+            object-fit: cover;
+            background: #0d0d22;
+        }
+        .similar-card-info { padding: 0.6rem 0.75rem; }
+        .similar-card-name {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .similar-card-rating { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem; }
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            align-items: center; justify-content: center;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: var(--radius-sm); object-fit: contain; }
+        .lightbox-close {
+            position: absolute; top: 20px; right: 24px;
+            cursor: pointer; color: var(--text-muted);
+            font-size: 2rem; line-height: 1;
+            background: none; border: none;
+        }
+        .lightbox-close:hover { color: var(--text); }
+    </style>
+</head>
+<body>
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <svg class="navbar-logo-icon" viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="10" width="28" height="16" rx="8" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="8" y="15" width="4" height="1.8" rx="0.9" fill="currentColor"/>
+            <rect x="11" y="12.6" width="4" height="1.8" rx="0.9" fill="currentColor" transform="rotate(90 13 13.5)"/>
+            <circle cx="21" cy="15.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="24" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="21" cy="20.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="18" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+        </svg>
+        <span class="navbar-logo-text">Mood<span class="accent">Play</span></span>
+    </a>
+    <div class="navbar-links">
+        <a href="/historial" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Historial
+        </a>
+        <a href="/top" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+            Top
+        </a>
+        <a href="/trending" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+            Trending
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+{% if not juego %}
+<div style="text-align:center; padding: 4rem 0;">
+    <h2 style="font-family: 'Rajdhani', sans-serif; font-size: 2rem;">Juego no encontrado</h2>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">No pudimos obtener información de este juego.</p>
+    <a href="/" class="btn-primary" style="margin-top: 1.5rem; display: inline-flex; gap: 0.5rem;">Volver al inicio</a>
+</div>
+{% else %}
+
+<!-- Hero -->
+<div class="game-hero">
+    {% if juego.imagen %}
+    <img src="{{ juego.imagen }}" alt="{{ juego.nombre }}" class="game-hero-img">
+    {% endif %}
+    <div class="game-hero-overlay">
+        <h1 class="game-hero-title">{{ juego.nombre }}</h1>
+        <div class="game-hero-meta">
+            {% if juego.rating %}
+            <span class="detail-badge badge-rating">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                {{ juego.rating }} RAWG
+            </span>
+            {% endif %}
+            {% if juego.metacritic %}
+            <span class="detail-badge badge-metacritic">MC {{ juego.metacritic }}</span>
+            {% endif %}
+            {% if juego.playtime %}
+            <span class="detail-badge badge-playtime">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+                ~{{ juego.playtime }}h
+            </span>
+            {% endif %}
+            {% for g in juego.generos %}
+            <span class="detail-badge badge-genre">{{ g }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Main Layout -->
+<div class="detail-layout">
+
+    <!-- LEFT: description, screenshots, trailer, similares -->
+    <div>
+        <!-- Description -->
+        {% if juego.descripcion %}
+        <p class="section-title" style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;">Sobre el juego</p>
+        <p class="game-description">{{ juego.descripcion }}{% if juego.descripcion|length >= 800 %}…{% endif %}</p>
+        {% endif %}
+
+        <!-- Screenshots -->
+        {% if juego.screenshots %}
+        <p class="section-title" style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;">Screenshots</p>
+        <div class="screenshots-grid">
+            {% for ss in juego.screenshots %}
+            <img src="{{ ss }}" alt="screenshot" class="screenshot-img" onclick="openLightbox('{{ ss }}')">
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Trailer -->
+        {% if trailer_url %}
+        <p class="section-title" style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;">Trailer</p>
+        <div class="trailer-wrap" style="margin-bottom: 2rem;">
+            <iframe src="{{ trailer_url }}" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
+                allowfullscreen class="trailer-frame" loading="lazy"></iframe>
+        </div>
+        {% endif %}
+
+        <!-- Juegos similares -->
+        {% if juego.similares %}
+        <p class="section-title" style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem;">Juegos similares</p>
+        <div class="similares-grid">
+            {% for s in juego.similares %}
+            <a href="/juego/{{ s.slug }}" class="similar-card">
+                {% if s.image %}
+                <img src="{{ s.image }}" alt="{{ s.name }}" class="similar-card-img" loading="lazy">
+                {% else %}
+                <div class="similar-card-img" style="background:#0d0d22;display:flex;align-items:center;justify-content:center;"></div>
+                {% endif %}
+                <div class="similar-card-info">
+                    <p class="similar-card-name">{{ s.name }}</p>
+                    <p class="similar-card-rating">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--gold)" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        {{ s.rating }}
+                    </p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <div class="sidebar-card">
+        <!-- Store buttons -->
+        {% if juego.tiendas %}
+        <div>
+            <p class="sidebar-section-title">Consíguelo en</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;">
+                {% for t in juego.tiendas %}
+                <a href="{{ t.url }}" target="_blank" rel="noopener" class="btn-store" style="--store-color:{{ t.color }};">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    {{ t.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Game info -->
+        <div>
+            <p class="sidebar-section-title">Información</p>
+            <div style="margin-top:0.5rem;">
+                {% if juego.released %}
+                <div class="sidebar-info-row">
+                    <span class="sidebar-info-label">Lanzamiento</span>
+                    <span class="sidebar-info-value">{{ juego.released }}</span>
+                </div>
+                {% endif %}
+                {% if juego.publishers %}
+                <div class="sidebar-info-row">
+                    <span class="sidebar-info-label">Publisher</span>
+                    <span class="sidebar-info-value">{{ juego.publishers|join(', ') }}</span>
+                </div>
+                {% endif %}
+                {% if juego.playtime %}
+                <div class="sidebar-info-row">
+                    <span class="sidebar-info-label">Duración media</span>
+                    <span class="sidebar-info-value">~{{ juego.playtime }} horas</span>
+                </div>
+                {% endif %}
+                {% if viewers_twitch %}
+                <div class="sidebar-info-row">
+                    <span class="sidebar-info-label">Viewers Twitch</span>
+                    <span class="sidebar-info-value">{{ '{:,}'.format(viewers_twitch) }}</span>
+                </div>
+                {% endif %}
+                {% if juego.website %}
+                <div class="sidebar-info-row">
+                    <span class="sidebar-info-label">Web oficial</span>
+                    <a href="{{ juego.website }}" target="_blank" class="sidebar-info-value" style="color:var(--accent);text-decoration:none;">Ver sitio</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recommend CTA -->
+        <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;">¿Te interesa este juego? Busca más como este:</p>
+            <a href="/" class="btn-primary" style="width:100%;justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                Obtener recomendación
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" src="" alt="screenshot ampliado">
+</div>
+
+<script>
+function openLightbox(src) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

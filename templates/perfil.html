@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodPlay — Perfil {{ apodo }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ---- Profile-specific ---- */
+        .profile-hero {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2.5rem 0 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .profile-avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-family: "Rajdhani", sans-serif;
+            font-size: 2rem; font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 30px rgba(108,99,255,0.4);
+        }
+        .profile-hero-info h1 {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .profile-hero-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transition: border-color var(--transition);
+        }
+        .stat-card:hover { border-color: rgba(108,99,255,0.4); }
+        .stat-icon {
+            width: 30px; height: 30px;
+            background: rgba(108,99,255,0.15);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 0.25rem;
+        }
+        .stat-icon svg { width: 16px; height: 16px; color: var(--accent); }
+        .stat-value {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            font-weight: 700;
+        }
+        /* Section headers */
+        .section-title {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text);
+        }
+        .section-title svg {
+            width: 18px; height: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        /* Mood bars */
+        .mood-bars { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2.5rem; }
+        .mood-bar-row {
+            display: grid;
+            grid-template-columns: 110px 1fr 40px;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .mood-bar-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: capitalize;
+        }
+        .mood-bar-track {
+            height: 8px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .mood-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+        }
+        .mood-bar-count { font-size: 0.78rem; color: var(--text-dim); text-align: right; }
+        /* Mood badge colors */
+        .fill-relajado    { background: var(--cyan); }
+        .fill-competitivo { background: var(--pink); }
+        .fill-estrategico { background: var(--accent); }
+        .fill-aventurero  { background: var(--gold); }
+        .fill-pocodetodo  { background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+        /* Top juegos table */
+        .top-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2.5rem;
+        }
+        .top-table th {
+            text-align: left;
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-weight: 700;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .top-table td {
+            padding: 0.65rem 0.75rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .top-table tr:last-child td { border-bottom: none; }
+        .top-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .rank-num {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            width: 32px;
+        }
+        .top-table tr:nth-child(1) .rank-num { color: var(--gold); }
+        .top-table tr:nth-child(2) .rank-num { color: #c0c0c0; }
+        .top-table tr:nth-child(3) .rank-num { color: #cd7f32; }
+        /* Favoritos mini-cards */
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+        .fav-card {
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .fav-card-name {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .fav-card-meta {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+        /* Recent list */
+        .recent-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.65rem 0.9rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+        }
+        .recent-item .rec-name { flex: 1; font-weight: 600; }
+        .recent-item .rec-mood { color: var(--text-dim); font-size: 0.78rem; text-transform: capitalize; }
+        .recent-item .rec-score {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        /* Feedback stats */
+        .feedback-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius);
+            margin-bottom: 2.5rem;
+        }
+        .feedback-bar-label { font-size: 0.82rem; color: var(--text-muted); min-width: 60px; }
+        .feedback-track { flex: 1; height: 10px; background: rgba(255,255,255,0.06); border-radius: 5px; overflow: hidden; display: flex; }
+        .feedback-like { background: var(--cyan); }
+        .feedback-both { background: var(--pink); }
+        .feedback-count { font-family: "Rajdhani", sans-serif; font-size: 1rem; font-weight: 700; }
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        .empty-state svg { width: 48px; height: 48px; color: var(--text-dim); }
+        .empty-state h2 { font-family: "Rajdhani", sans-serif; font-size: 1.75rem; }
+        .empty-state p { color: var(--text-muted); max-width: 360px; }
+        @media (max-width: 600px) {
+            .profile-hero { flex-direction: column; text-align: center; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .mood-bar-row { grid-template-columns: 90px 1fr 36px; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <svg class="navbar-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="10" width="28" height="16" rx="8" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="8" y="15" width="4" height="1.8" rx="0.9" fill="currentColor"/>
+            <rect x="11" y="12.6" width="4" height="1.8" rx="0.9" fill="currentColor" transform="rotate(90 13 13.5)"/>
+            <circle cx="21" cy="15.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="24" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="21" cy="20.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="18" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+        </svg>
+        <span class="navbar-logo-text">Mood<span class="accent">Play</span></span>
+    </a>
+    <div class="navbar-links">
+        <a href="/historial" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Historial
+        </a>
+        <a href="/top" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+            Top
+        </a>
+        <a href="/trending" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+            Trending
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+{% if not existe %}
+<!-- Empty state -->
+<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+    <h2>Apodo no encontrado</h2>
+    <p>No hay historial para <strong>{{ apodo }}</strong>. Prueba con el apodo que usas al buscar recomendaciones.</p>
+    <a href="/" class="btn-primary">Ir a buscar recomendaciones</a>
+</div>
+
+{% else %}
+<!-- Profile hero -->
+<div class="profile-hero">
+    <div class="profile-avatar">{{ apodo[0]|upper }}</div>
+    <div class="profile-hero-info">
+        <h1>{{ apodo }}</h1>
+        <p>{{ total }} recomendaciones · Plataforma favorita: <strong>{{ plataforma_fav }}</strong></p>
+    </div>
+</div>
+
+<!-- Stats grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+        </div>
+        <span class="stat-value">{{ total }}</span>
+        <span class="stat-label">Búsquedas</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(0,245,212,0.12);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <span class="stat-value" style="color: var(--cyan);">{{ score_prom }}</span>
+        <span class="stat-label">MoodScore prom.</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(255,77,141,0.12);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <span class="stat-value" style="color: var(--pink);">{{ favoritos|length }}</span>
+        <span class="stat-label">Favoritos</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(255,209,102,0.12);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <span class="stat-value" style="color: var(--gold); text-transform: capitalize;">{{ mood_favorito }}</span>
+        <span class="stat-label">Mood favorito</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+        </div>
+        <span class="stat-value">{{ likes }}</span>
+        <span class="stat-label">Likes dados</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(255,77,141,0.08);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/></svg>
+        </div>
+        <span class="stat-value" style="color: var(--pink);">{{ dislikes }}</span>
+        <span class="stat-label">Dislikes dados</span>
+    </div>
+</div>
+
+<!-- Mood distribution -->
+{% if mood_stats %}
+<p class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+    Distribución de Moods
+</p>
+<div class="mood-bars">
+    {% for row in mood_stats %}
+    <div class="mood-bar-row">
+        <span class="mood-bar-label">{{ row.modo }}</span>
+        <div class="mood-bar-track">
+            <div class="mood-bar-fill fill-{{ row.modo }}" style="width: {{ ((row.n / mood_max) * 100)|int }}%"></div>
+        </div>
+        <span class="mood-bar-count">{{ row.n }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Top juegos -->
+{% if top_juegos %}
+<p class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Juegos más recomendados
+</p>
+<table class="top-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Juego</th>
+            <th>Veces</th>
+            <th>Score prom.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for j in top_juegos %}
+        <tr>
+            <td class="rank-num">{{ loop.index }}</td>
+            <td style="font-weight: 600;">{{ j.nombre_juego }}</td>
+            <td><span class="badge">{{ j.veces }}x</span></td>
+            <td style="font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700;">{{ "%.0f"|format(j.score_prom or 0) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<!-- Favoritos -->
+{% if favoritos %}
+<p class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Favoritos
+</p>
+<div class="fav-grid">
+    {% for f in favoritos %}
+    <div class="fav-card">
+        <span class="fav-card-name">{{ f.nombre_juego }}</span>
+        <span class="fav-card-meta">{{ f.modo }} · {{ f.plataforma }}</span>
+        {% if f.mood_score %}
+        <span class="meta-item" style="font-size: 0.78rem; margin-top: 0.2rem;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            {{ f.mood_score }} pts
+        </span>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Recientes -->
+{% if recientes %}
+<p class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+    Actividad reciente
+</p>
+<div class="recent-list">
+    {% for r in recientes %}
+    <div class="recent-item">
+        <div class="rec-name">{{ r.nombre_juego }}</div>
+        <div class="rec-mood">{{ r.modo }} · {{ r.plataforma }}</div>
+        {% if r.mood_score %}<div class="rec-score">{{ r.mood_score }}</div>{% endif %}
+        {% if r.es_favorito %}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--pink)" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div style="height: 2.5rem;"></div>
+{% endif %}
+
+</div>
+</body>
+</html>

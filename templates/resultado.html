@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodPlay — Resultados para {{ apodo }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <svg class="navbar-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="10" width="28" height="16" rx="8" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="8" y="15" width="4" height="1.8" rx="0.9" fill="currentColor"/>
+            <rect x="11" y="12.6" width="4" height="1.8" rx="0.9" fill="currentColor" transform="rotate(90 13 13.5)"/>
+            <circle cx="21" cy="15.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="24" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="21" cy="20.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="18" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+        </svg>
+        <span class="navbar-logo-text">Mood<span class="accent">Play</span></span>
+    </a>
+    <div class="navbar-links">
+        <a href="/buscar" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Buscar
+        </a>
+        <a href="/historial" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Historial
+        </a>
+        <a href="/top" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+            Top
+        </a>
+        <a href="/trending" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+            Trending
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- RESULT HEADER -->
+    <header class="result-header">
+        <a href="/" class="btn-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            Nueva búsqueda
+        </a>
+        <p class="result-count"><span>{{ resultados|length }}</span> juego{% if resultados|length != 1 %}s{% endif %} recomendado{% if resultados|length != 1 %}s{% endif %}</p>
+        <div class="result-meta">
+            <strong>{{ apodo }}</strong>
+            <span class="dot-sep">·</span>
+            <span class="badge badge-{{ modo }}">{{ modo }}</span>
+            <span class="dot-sep">·</span>
+            <span class="badge">{{ plataforma }}</span>
+        </div>
+    </header>
+
+    <!-- GAME CARDS -->
+    <div class="games-grid">
+        {% for juego in resultados %}
+        <div class="game-card" data-id="{{ juego.id }}">
+
+            <!-- Image -->
+            <div class="game-img-wrap">
+                {% if juego.imagen %}
+                <img src="{{ juego.imagen }}" alt="{{ juego.nombre }}" class="game-img" loading="lazy">
+                {% else %}
+                <div class="game-img-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="12" rx="6"/><path d="M8 13h2M9 12v2M16 13h.01M18 13h.01"/></svg>
+                    Sin imagen
+                </div>
+                {% endif %}
+                <div class="mood-score-badge">
+                    <span class="score-number">{{ juego.mood_score }}</span>
+                    <span class="score-label">MoodScore</span>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="game-body">
+                {% if juego.slug %}
+                <a href="/juego/{{ juego.slug }}" class="game-title-link">
+                    <h2 class="game-title">{{ juego.nombre }}</h2>
+                </a>
+                {% else %}
+                <h2 class="game-title">{{ juego.nombre }}</h2>
+                {% endif %}
+
+                <div class="game-meta">
+                    <span class="meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        {{ juego.rating }}/5
+                    </span>
+                    {% if juego.playtime %}
+                    <span class="meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        ~{{ juego.playtime }}h
+                    </span>
+                    {% endif %}
+                    {% if juego.viewers_twitch %}
+                    <span class="meta-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+                        {{ '{:,}'.format(juego.viewers_twitch) }} viewers
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if juego.generos %}
+                <div class="genre-tags">
+                    {% for g in juego.generos %}
+                    <span class="tag">{{ g }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Score Breakdown -->
+                <div class="score-breakdown">
+                    <p class="breakdown-title">Cómo se calculó el MoodScore</p>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            Rating RAWG
+                        </span>
+                        <div class="bar-wrap"><div class="bar" style="width: {{ juego.desglose.rating_rawg }}%"></div></div>
+                        <span class="breakdown-val">{{ juego.desglose.rating_rawg }}%</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+                            Twitch
+                        </span>
+                        <div class="bar-wrap"><div class="bar bar-twitch" style="width: {{ juego.desglose.tendencia_twitch }}%"></div></div>
+                        <span class="breakdown-val">{{ juego.desglose.tendencia_twitch }}%</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            Fit de Mood
+                        </span>
+                        <div class="bar-wrap"><div class="bar bar-mood" style="width: {{ juego.desglose.coincidencia_mood }}%"></div></div>
+                        <span class="breakdown-val">{{ juego.desglose.coincidencia_mood }}%</span>
+                    </div>
+                </div>
+
+                <!-- Trailer -->
+                {% if juego.trailer_url %}
+                <div class="trailer-wrap">
+                    <iframe src="{{ juego.trailer_url }}" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
+                        allowfullscreen class="trailer-frame" loading="lazy"></iframe>
+                </div>
+                {% endif %}
+
+                <!-- Store buttons -->
+                {% if juego.tiendas %}
+                <div class="store-links">
+                    <p class="store-links-label">Disponible en</p>
+                    <div class="store-btns">
+                        {% for tienda in juego.tiendas %}
+                        <a href="{{ tienda.url }}" target="_blank" rel="noopener"
+                           class="btn-store"
+                           style="--store-color: {{ tienda.color }};">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            {{ tienda.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="game-actions">
+                    <button class="btn-fav" onclick="toggleFav({{ juego.id }}, this)" id="fav-{{ juego.id }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        Favorito
+                    </button>
+                    <button class="btn-feedback like" onclick="sendFeedback({{ juego.id }}, 'like', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                        Me gusta
+                    </button>
+                    <button class="btn-feedback dislike" onclick="sendFeedback({{ juego.id }}, 'dislike', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                        No me gusta
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="result-footer">
+        <a href="/" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Nueva recomendación
+        </a>
+        <a href="/historial?apodo={{ apodo }}" class="btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Mi historial
+        </a>
+    </div>
+</div>
+
+<script>
+    async function toggleFav(id, btn) {
+        const res = await fetch(`/favorito/${id}`, { method: 'POST' });
+        const data = await res.json();
+        btn.classList.toggle('active', data.favorito);
+        const svg = btn.querySelector('svg');
+        if (data.favorito) {
+            svg.setAttribute('fill', 'currentColor');
+        } else {
+            svg.setAttribute('fill', 'none');
+        }
+    }
+
+    async function sendFeedback(id, valor, btn) {
+        const form = new FormData();
+        form.append('valor', valor);
+        await fetch(`/feedback/${id}`, { method: 'POST', body: form });
+        document.querySelectorAll(`[onclick*="sendFeedback(${id}"]`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodPlay — Trending en Twitch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ---- Trending-specific styles ---- */
+        .trending-hero {
+            padding: 3rem 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2.5rem;
+        }
+        .trending-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #9146ff;
+            margin-bottom: 0.6rem;
+        }
+        .trending-eyebrow .live-dot {
+            width: 7px; height: 7px;
+            background: #9146ff;
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(1.4); }
+        }
+        .trending-title {
+            font-family: "Rajdhani", sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.3px;
+        }
+        .trending-title .twitch-color { color: #9146ff; }
+        .trending-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+        /* Grid */
+        .trending-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+        .trending-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius);
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            display: block;
+            animation: fadeUp 0.35s ease both;
+        }
+        .trending-card:nth-child(1)  { animation-delay: 0.03s; }
+        .trending-card:nth-child(2)  { animation-delay: 0.07s; }
+        .trending-card:nth-child(3)  { animation-delay: 0.11s; }
+        .trending-card:nth-child(4)  { animation-delay: 0.15s; }
+        .trending-card:nth-child(5)  { animation-delay: 0.19s; }
+        .trending-card:nth-child(6)  { animation-delay: 0.23s; }
+        .trending-card:nth-child(7)  { animation-delay: 0.27s; }
+        .trending-card:nth-child(8)  { animation-delay: 0.31s; }
+        .trending-card:nth-child(9)  { animation-delay: 0.35s; }
+        .trending-card:nth-child(10) { animation-delay: 0.39s; }
+        .trending-card:nth-child(n+11) { animation-delay: 0.43s; }
+
+        .trending-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.55);
+            border-color: rgba(145, 70, 255, 0.45);
+        }
+        /* Rank ribbon */
+        .rank-ribbon {
+            position: absolute;
+            top: 10px; left: 10px;
+            z-index: 2;
+            width: 30px; height: 30px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: "Rajdhani", sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .trending-card:nth-child(1) .rank-ribbon { color: var(--gold); border: 1px solid rgba(255,209,102,0.4); }
+        .trending-card:nth-child(2) .rank-ribbon { color: #c0c0c0; border: 1px solid rgba(192,192,192,0.3); }
+        .trending-card:nth-child(3) .rank-ribbon { color: #cd7f32; border: 1px solid rgba(205,127,50,0.3); }
+
+        /* Box art */
+        .trending-art-wrap {
+            position: relative;
+            padding-top: 133%; /* 3:4 aspect ratio for box art */
+            overflow: hidden;
+            background: #0d0d26;
+        }
+        .trending-art {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .trending-card:hover .trending-art { transform: scale(1.06); }
+        .trending-art-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: linear-gradient(160deg, #12122a, #0d0d22);
+        }
+        .trending-art-placeholder svg {
+            width: 36px; height: 36px;
+            color: var(--text-dim);
+        }
+        /* Gradient overlay on art */
+        .trending-art-wrap::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 70%;
+            background: linear-gradient(transparent, rgba(7,7,26,0.92));
+            pointer-events: none;
+        }
+        /* Info over image */
+        .trending-info {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 0.85rem 0.9rem;
+            z-index: 1;
+        }
+        .trending-name {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0.4rem;
+        }
+        .trending-viewers {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(145, 70, 255, 0.2);
+            border: 1px solid rgba(145, 70, 255, 0.4);
+            border-radius: 50px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #bf9eff;
+        }
+        .trending-viewers svg { width: 11px; height: 11px; }
+        /* Watch button overlay */
+        .trending-watch-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7,7,26,0.5);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .trending-card:hover .trending-watch-overlay { opacity: 1; }
+        .watch-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #9146ff;
+            color: #fff;
+            font-family: "Outfit", sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 50px;
+            padding: 0.55rem 1.25rem;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(145,70,255,0.5);
+        }
+        .watch-btn svg { width: 16px; height: 16px; }
+        /* Stats bar */
+        .trending-stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            gap: 0.5rem;
+        }
+        .viewers-bar-wrap {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .viewers-bar {
+            height: 100%;
+            background: #9146ff;
+            border-radius: 2px;
+        }
+        /* CTA section */
+        .trending-cta {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border-md);
+            border-radius: var(--radius);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        .trending-cta p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .trending-cta h3 {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        @media (max-width: 600px) {
+            .trending-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <svg class="navbar-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="10" width="28" height="16" rx="8" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="8" y="15" width="4" height="1.8" rx="0.9" fill="currentColor"/>
+            <rect x="11" y="12.6" width="4" height="1.8" rx="0.9" fill="currentColor" transform="rotate(90 13 13.5)"/>
+            <circle cx="21" cy="15.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="24" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="21" cy="20.5" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+            <circle cx="18" cy="18" r="1.2" fill="currentColor" fill-opacity="0.6"/>
+        </svg>
+        <span class="navbar-logo-text">Mood<span class="accent">Play</span></span>
+    </a>
+    <div class="navbar-links">
+        <a href="/historial" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Historial
+        </a>
+        <a href="/top" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+            Top
+        </a>
+        <a href="/trending" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+            Trending
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="trending-hero">
+        <div class="trending-eyebrow">
+            <span class="live-dot"></span>
+            En vivo ahora en Twitch
+        </div>
+        <h1 class="trending-title">Lo más visto en <span class="twitch-color">Twitch</span></h1>
+        <p class="trending-subtitle">{{ juegos|length }} juegos con más audiencia en este momento · actualizado en tiempo real</p>
+    </div>
+
+    <!-- GRID -->
+    {% set max_viewers = juegos[0].viewer_count if juegos else 1 %}
+    <div class="trending-grid">
+        {% for juego in juegos %}
+        <a class="trending-card" href="{{ juego.twitch_url }}" target="_blank" rel="noopener">
+
+            <!-- Rank -->
+            <div class="rank-ribbon">#{{ loop.index }}</div>
+
+            <!-- Box Art -->
+            <div class="trending-art-wrap">
+                {% if juego.box_art_url %}
+                <img src="{{ juego.box_art_url }}" alt="{{ juego.name }}" class="trending-art" loading="lazy">
+                {% else %}
+                <div class="trending-art-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+                    Sin imagen
+                </div>
+                {% endif %}
+
+                <!-- Info overlay -->
+                <div class="trending-info">
+                    <p class="trending-name">{{ juego.name }}</p>
+                    {% if juego.viewer_count %}
+                    <span class="trending-viewers">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 12c0 1.93-1.57 3.5-3.5 3.5S8.5 13.93 8.5 12s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5zm5.5 0c0 5.25-4.04 9.5-9 9.5S3 17.25 3 12 7.04 2.5 12 2.5 21 6.75 21 12z"/></svg>
+                        {{ '{:,}'.format(juego.viewer_count) }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Hover watch overlay -->
+                <div class="trending-watch-overlay">
+                    <span class="watch-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+                        Ver en Twitch
+                    </span>
+                </div>
+            </div>
+
+            <!-- Viewers bar (bottom) -->
+            <div class="trending-stats-bar">
+                <div class="viewers-bar-wrap">
+                    <div class="viewers-bar" style="width: {{ ((juego.viewer_count / max_viewers) * 100)|int }}%"></div>
+                </div>
+                <span style="white-space: nowrap; font-size: 0.72rem;">
+                    {% if juego.viewer_count >= 1000000 %}
+                        {{ "%.1f"|format(juego.viewer_count / 1000000) }}M
+                    {% elif juego.viewer_count >= 1000 %}
+                        {{ (juego.viewer_count // 1000) }}K
+                    {% else %}
+                        {{ juego.viewer_count }}
+                    {% endif %}
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- CTA -->
+    <div class="trending-cta">
+        <h3>¿Alguno te llama la atención?</h3>
+        <p>Deja que MoodPlay te recomiende los mejores títulos según tu estado de ánimo.</p>
+        <a href="/" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Obtener recomendación
+        </a>
+    </div>
+
+</div>
+</body>
+</html>
